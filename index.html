@@ -18,18 +18,19 @@ h1 .eq{font-family:var(--mono);font-weight:400;font-size:.5em;color:var(--muted)
 .lede{margin:0;color:var(--muted);max-width:75ch}
 .lede b{font-weight:500}
 .c{color:var(--c)} .z{color:var(--z)}
-.planes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.78fr);gap:14px;align-items:start}
+.planes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.86fr);gap:14px;align-items:start}
 @media (max-width:1100px){.planes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.solidfig{grid-column:1/-1}.solidfig .stage{aspect-ratio:16/9}}
 @media (max-width:760px){.planes{grid-template-columns:minmax(0,1fr)}.solidfig .stage{aspect-ratio:1}}
 #stageS{cursor:grab} #stageS:active{cursor:grabbing}
 .tag{font:500 11px var(--body);letter-spacing:.02em;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--fg);white-space:nowrap}
-.tag:empty{display:none}
-.cap>span:last-child{flex-basis:100%}
+.tag:empty{visibility:hidden}.tag:empty::before{content:"\00a0"}
+.cap>span:last-child{flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap .tag{margin-left:auto}
 .tag.face{color:var(--z);border-color:var(--z)}
 figure.face .stage{border-color:var(--z);box-shadow:0 0 0 1px var(--z)}
 .solidfig .row{grid-template-columns:1.2em minmax(0,1fr) 5.8em}
-figure{margin:0;min-width:0;display:grid;gap:8px;align-content:start}
+figure{margin:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
+.cap{min-width:0}
 .cap{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
 .cap strong{font-family:var(--display);font-size:14.5px;color:var(--fg);font-weight:500}
 .stage{position:relative;aspect-ratio:1;max-width:100%;border-radius:6px;overflow:hidden;background:#000;border:1px solid var(--line);touch-action:none;cursor:crosshair;user-select:none}
@@ -82,11 +83,11 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;position:re
 .wrap.no3d figure.face .stage{border-color:var(--line);box-shadow:none}
 .controls .group button{padding:4px 9px;font-size:12.5px}
 @media (min-width:1100px){
-  .wrap{--w:calc(var(--sq)*2.78 + 28px);
-    --sq:clamp(260px, min(calc((100vw - 2*max(16px,env(safe-area-inset-left,0px)) - 52px)/2.78), calc(100dvh - 300px)), 760px);
+  .wrap{--w:calc(var(--sq)*2.86 + 28px);
+    --sq:clamp(260px, min(calc((100vw - 2*max(16px,env(safe-area-inset-left,0px)) - 52px)/2.86), calc(100dvh - 300px)), 760px);
     max-width:none;padding-block:12px;gap:12px}
   header,.planes,.controls{width:var(--w);justify-self:center}
-  .planes{grid-template-columns:var(--sq) var(--sq) calc(var(--sq)*.78)}
+  .planes{grid-template-columns:var(--sq) var(--sq) calc(var(--sq)*.86)}
   .controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   /* 3D hidden: the panels take the full height and the controls move to a column on the right */
   .wrap.no3d{--sq:clamp(260px, min(calc((100vw - 2*max(16px,env(safe-area-inset-left,0px)) - 340px)/2), calc(100dvh - 140px)), 1000px);
@@ -219,7 +220,7 @@ void main(){
 
 const FS3 = `precision highp float;
 uniform vec2 res,zf,cq; uniform vec3 camP,camF,camR,camU,pa,pb,pc,pd,colZ;
-uniform float focal,ct,st,d,cutOn; uniform int maxIt;
+uniform float focal,ct,st,d,cutOn,lq; uniform int maxIt;
 const vec3 BMIN=vec3(-2.6,-2.4,-2.3), BMAX=vec3(2.3,2.4,2.3);
 vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
 vec2 cpow(vec2 z,float e){float r=length(z); if(r==0.)return vec2(0.); float a=atan(z.y,z.x)*e; return pow(r,e)*vec2(cos(a),sin(a));}
@@ -271,26 +272,26 @@ void main(){
       for(int j=1;j<=3;j++){ float hh=.05*float(j); occ+=(hh-scene(p+n*hh,tr2,ds2))/float(j); }
       float ao=clamp(1.-2.5*occ,0.,1.);
       vec3 L=normalize(vec3(-.5,.85,.35)), H=normalize(L-rd);
-      float dif=max(dot(n,L),0.), amb=.55+.45*n.y, sp=pow(max(dot(n,H),0.),40.)*.3;
+      float dif=max(dot(n,L),0.), amb=.55+.45*n.y, fill=max(dot(n,-rd),0.), sp=pow(max(dot(n,H),0.),40.)*.35;
       vec3 base;
       if(isCut) base=vec3(.88,.86,.8);
       else { float tt=.1+.13*log(1.+8.*trap)+.06*p.y; base=pa+pb*cos(6.28318*(pc*tt+pd)); }
-      col=base*(.2*amb+.85*dif)*(.35+.65*ao)+sp*ao;
-      col=mix(col,bg,smoothstep(5.,14.,t)*.6);
+      col=base*(.38*amb+.8*dif+.4*fill)*(.5+.5*ao)+sp*ao;
+      col=mix(col,bg,smoothstep(6.,16.,t)*.45);
     }
   }
   // the left panel's plane, t = 0 (teal)
   if(abs(rd.y)>1e-5){
     float tp=-ro.y/rd.y;
-    if(tp>0.&&(tp<tHit||cutOn<.5)){ vec3 q=ro+rd*tp;
+    if(tp>0.&&(tp<tHit||cutOn<.5)){ vec3 q=ro+rd*tp; float lw=px*lq*tp;
       if(q.x>BMIN.x&&q.x<BMAX.x&&q.z>BMIN.z&&q.z<BMAX.z){
         float edge=min(min(q.x-BMIN.x,BMAX.x-q.x),min(q.z-BMIN.z,BMAX.z-q.z));
         vec2 g=abs(fract(q.xz+.5)-.5);
-        float a=.09+.7*(1.-smoothstep(0.,2.*px*tp,edge))+.12*(1.-smoothstep(0.,1.5*px*tp,min(g.x,g.y)));
+        float a=.09+.7*(1.-smoothstep(0.,2.*lw,edge))+.12*(1.-smoothstep(0.,1.5*lw,min(g.x,g.y)));
         if(cutOn>.5){ col=mix(col,colZ,a); }
         else {
           float tr3, dS=deSet(vec3(q.x,0.,q.z),tr3);
-          float inside=dS<=0.?1.:0., rim=(1.-inside)*(1.-smoothstep(.25*px*tp,1.1*px*tp,dS));
+          float inside=dS<=0.?1.:0., rim=(1.-inside)*(1.-smoothstep(.1*lw,.6*lw,dS));
           float front=tp<tHit?1.:.7;
           col=mix(col,colZ,a*.8);
           col=mix(col,vec3(.78,.83,.82),inside*.28*front);
@@ -399,7 +400,7 @@ views.forEach(v=>{
 // ---------- 3D solid ----------
 const solid=(()=>{
   const stage=$("#stageS"), glc=stage.querySelector(".gl"), ov=stage.querySelector(".ov");
-  let gl=null; try{ gl=setupGL(glc,FS3,["res","zf","cq","camP","camF","camR","camU","pa","pb","pc","pd","colZ","focal","ct","st","d","cutOn","maxIt"]); }catch(e){ console.error(e); }
+  let gl=null; try{ gl=setupGL(glc,FS3,["res","zf","cq","camP","camF","camR","camU","pa","pb","pc","pd","colZ","focal","ct","st","d","cutOn","lq","maxIt"]); }catch(e){ console.error(e); }
   const fail=msg=>{ const m=document.createElement("div"); m.className="nogl"; m.textContent=msg; stage.appendChild(m); };
   if(!gl) fail("This browser could not start WebGL, which the 3D view needs.");
   glc.addEventListener("webglcontextlost",e=>{ e.preventDefault(); solid.lost=true; fail("The graphics card stopped the 3D view. Reload the page to try again."); });
@@ -421,14 +422,14 @@ function renderSolid(){
   const busy=solid.spin||!!solid.drag||performance.now()-solid.last<250, q=busy?.42:1;
   if(!solid.dirty&&q===solid.q) return;
   const w=solid.stage.clientWidth, h=solid.stage.clientHeight;
-  let s=Math.min(window.devicePixelRatio||1,1.5)*q; if(w*h*s*s>560000) s=Math.sqrt(560000/(w*h))*(busy?.42:1);
+  let s=Math.min(window.devicePixelRatio||1,1.5)*q; if(w*h*s*s>760000) s=Math.sqrt(760000/(w*h))*(busy?.42:1);
   const W=Math.max(1,Math.round(w*s)), H=Math.max(1,Math.round(h*s));
   if(solid.glc.width!==W||solid.glc.height!==H){ solid.glc.width=W; solid.glc.height=H; }
   const {g,L}=solid.gl, c=camera(), P=PAL[S.pal];
   g.viewport(0,0,W,H); g.uniform2f(L.res,W,H);
   g.uniform3fv(L.camP,c.pos); g.uniform3fv(L.camF,c.f); g.uniform3fv(L.camR,c.r); g.uniform3fv(L.camU,c.u); g.uniform1f(L.focal,2);
   g.uniform2f(L.zf,S.z0[0],S.z0[1]); g.uniform2f(L.cq,S.c[0],S.c[1]); g.uniform1f(L.ct,Math.cos(S.th)); g.uniform1f(L.st,Math.sin(S.th));
-  g.uniform1f(L.d,S.d); g.uniform1f(L.cutOn,solid.cut?1:0); g.uniform1i(L.maxIt,Math.max(32,Math.min(100,Math.round(S.it/6))));
+  g.uniform1f(L.d,S.d); g.uniform1f(L.cutOn,solid.cut?1:0); g.uniform1f(L.lq,q); g.uniform1i(L.maxIt,Math.max(32,Math.min(100,Math.round(S.it/6))));
   g.uniform3fv(L.pa,P[0]); g.uniform3fv(L.pb,P[1]); g.uniform3fv(L.pc,P[2]); g.uniform3fv(L.pd,P[3]);
   g.uniform3f(L.colZ,.435,.827,.78);
   g.drawArrays(g.TRIANGLES,0,3);
@@ -477,7 +478,7 @@ function sync(){
     el.className="tag"+(face===me?" face":""); fig.classList.toggle("face",face===me); };
   setTag($("#lTag"),$("#figL"),"L","◆"); setTag($("#rTag"),$("#figR"),"R","●");
   const ks=Math.cos(S.th)**2*S.z0[1]-Math.sin(S.th)**2*S.c[1];
-  $("#sSub").textContent = r===0 ? `held fixed: Im z₀ = ${fmt(S.z0[1])}` : r===90 ? `held fixed: Im c = ${fmt(S.c[1])}` : `held fixed: Im(cos θ·z₀ − sin θ·c) = ${fmt(ks)}`;
+  $("#sSub").title = $("#sSub").textContent = r===0 ? `fixed: Im z₀ = ${fmt(S.z0[1])}` : r===90 ? `fixed: Im c = ${fmt(S.c[1])}` : `fixed: Im(cos θ·z₀−sin θ·c) = ${fmt(ks)}`;
   req(); touchSolid();
 }
 function setHide3d(on){ $(".wrap").classList.toggle("no3d",on); $("#hide3d").setAttribute("aria-pressed",String(on)); $("#hide3d").textContent=on?"Show 3D":"Hide 3D";
