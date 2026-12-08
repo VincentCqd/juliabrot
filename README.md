@@ -1,8 +1,8 @@
-# Seed Space
+# Juliabrot
 
-Explorateur interactif des ensembles de **Mandelbrot** et de **Julia** pour la famille `z_{n+1} = z_n^d + c`, rendu en WebGL.
+Explorateur interactif de l'ensemble **Juliabrot** — l'objet 4D qui réunit les ensembles de **Mandelbrot** et de **Julia** pour la famille `z_{n+1} = z_n^d + c`, rendu en WebGL.
 
-Chaque point est une paire (z₀, c) : la fractale complète vit en 4 dimensions. Seed Space en montre trois vues liées :
+Chaque point est une paire (z₀, c) : la fractale complète vit en 4 dimensions. Juliabrot en montre trois vues liées :
 
 - **Plan de gauche** — fait varier `c` avec z₀ fixé (z₀ = 0 → ensemble de Mandelbrot).
 - **Plan de droite** — fait varier `z₀` avec c fixé → ensemble de Julia de c, avec l'orbite de z₀.
