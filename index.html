@@ -78,7 +78,11 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;position:re
 .about .pop b{font-weight:500}
 .controls .group{padding:10px 12px;gap:8px}
 .about .pop{width:min(68ch,calc(100vw - 32px));box-sizing:border-box}
-#hide3d,#presets{padding:2px 10px;border-radius:999px;font-size:13px}
+#hide3d,#presets,#lang{padding:2px 10px;border-radius:999px;font-size:13px}
+#lang{margin-left:auto;font-family:var(--mono)}
+.info{min-height:2.9em;line-height:1.45}
+.info b{font-weight:500}
+.about .pop .nerd{border-left:2px solid var(--line);padding-left:10px;font-size:13px}
 .wrap.no3d .solidfig,.wrap.no3d .tag{display:none}
 .wrap.no3d figure.face .stage{border-color:var(--line);box-shadow:none}
 .controls .group button{padding:4px 9px;font-size:12.5px}
@@ -102,16 +106,12 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;position:re
 <div class="wrap">
   <header>
     <h1>Juliabrot <span class="eq">z<sub>n+1</sub> = z<sub>n</sub><sup>d</sup> + c</span></h1>
-    <select id="presets" aria-label="Places to start"><option value="">Places to start…</option></select>
+    <select id="presets" data-i18n-aria="presetsAria"><option value="" data-i18n="presets0">Places to start…</option></select>
     <button type="button" id="hide3d" aria-pressed="false">Hide 3D</button>
-    <details class="about"><summary>How to read this</summary>
-      <div class="pop">
-        <p>Every point is a pair (<b class="z">z₀</b>, <b class="c">c</b>), so the full fractal lives in four dimensions. The left plane varies <b class="c">c</b> with z₀ held fixed: at z₀ = 0 it is the Mandelbrot set. The right plane varies <b class="z">z₀</b> with c held fixed: the Julia set of c.</p>
-        <p>The solid is a flat 3D slice of the 4D set. At θ = 0° its flat face is the left panel, and moving <b class="z">z₀</b> on the right reshapes it. At θ = 90° the face is the right panel, and moving <b class="c">c</b> on the left reshapes it.</p>
-        <p>The two planes together use all four directions, so no flat 3D slice can hold both. θ turns the slice from one to the other. With “Cut open” off, the slice shows through the solid.</p>
-        <p>Click any number to type a value (↑↓ to nudge, Shift for ×10), or drag it sideways to scrub.</p>
-      </div>
+    <details class="about"><summary data-i18n="about">How to read this</summary>
+      <div class="pop" data-i18n="aboutBody"></div>
     </details>
+    <button type="button" id="lang" lang="fr">FR</button>
   </header>
 
   <section class="planes">
@@ -119,52 +119,56 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;position:re
       <div class="cap"><strong id="lTitle">Mandelbrot set</strong><span class="tag" id="lTag"></span><span id="lSub">pixels = c</span></div>
       <div class="stage" id="stageL">
         <canvas class="gl"></canvas><canvas class="ov"></canvas>
-        <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="home">Reset</button></div>
-        <div class="hint">drag to pan · scroll or double-click to zoom · click or drag ◆ to set <span class="c">c</span></div>
+        <div class="zoom"><button type="button" data-z="in" data-i18n-aria="zoomIn">+</button><button type="button" data-z="out" data-i18n-aria="zoomOut">−</button><button type="button" data-z="home" data-i18n="reset">Reset</button></div>
+        <div class="hint" data-i18n="hintL"></div>
       </div>
     </figure>
     <figure id="figR">
-      <div class="cap"><strong>Julia set</strong><span class="tag" id="rTag"></span><span id="rSub">pixels = z₀</span></div>
+      <div class="cap"><strong id="rTitle">Filled Julia set</strong><span class="tag" id="rTag"></span><span id="rSub">pixels = z₀</span></div>
       <div class="stage" id="stageR">
         <canvas class="gl"></canvas><canvas class="ov"></canvas>
-        <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="home">Reset</button></div>
-        <div class="hint">click or drag ● to set <span class="z">z₀</span> · white line = orbit of z₀</div>
+        <div class="zoom"><button type="button" data-z="in" data-i18n-aria="zoomIn">+</button><button type="button" data-z="out" data-i18n-aria="zoomOut">−</button><button type="button" data-z="home" data-i18n="reset">Reset</button></div>
+        <div class="hint" data-i18n="hintR"></div>
       </div>
     </figure>
     <figure class="solidfig">
-      <div class="cap"><strong>Seed solid</strong><span id="sSub"></span></div>
+      <div class="cap"><strong data-i18n="solidTitle">3D slice</strong><span id="sSub"></span></div>
       <div class="stage" id="stageS">
         <canvas class="gl"></canvas><canvas class="ov"></canvas>
-        <div class="zoom"><button type="button" id="s3reset">Reset view</button></div>
-        <div class="hint">drag to rotate · scroll to zoom</div>
+        <div class="zoom"><button type="button" id="s3reset" data-i18n="resetView">Reset view</button></div>
+        <div class="hint" data-i18n="hintS"></div>
       </div>
-      <div class="row"><label for="th3">θ</label><input id="th3" type="range" min="0" max="90" step="0.5"><input class="num" id="th3O" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="θ value in degrees" title="Drag to scrub · click to type"></div>
-      <div class="btns"><button type="button" id="aT" aria-pressed="false">Sweep θ</button><button type="button" id="spin" aria-pressed="false">Rotate view</button><label class="check"><input type="checkbox" id="cut" checked> Cut open</label></div>
+      <div class="row"><label for="th3">θ</label><input id="th3" type="range" min="0" max="90" step="0.5"><input class="num" id="th3O" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-i18n-aria="aTh"></div>
+      <div class="btns"><button type="button" id="aT" aria-pressed="false" data-i18n="sweep">Sweep θ</button><button type="button" id="spin" aria-pressed="false" data-i18n="spin">Rotate view</button><label class="check"><input type="checkbox" id="cut" checked> <span data-i18n="cut">Cut open</span></label></div>
     </figure>
   </section>
 
   <section class="controls">
     <div class="group zc">
-      <h2>Seed <span class="z">z₀</span></h2>
-      <div class="row"><label for="zr">re</label><input id="zr" type="range" min="-2" max="2" step="0.001"><input class="num" id="zrO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Real part of z₀" title="Drag to scrub · click to type"></div>
-      <div class="row"><label for="zi">im</label><input id="zi" type="range" min="-2" max="2" step="0.001"><input class="num" id="ziO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Imaginary part of z₀" title="Drag to scrub · click to type"></div>
-      <div class="btns"><button type="button" id="aZ" aria-pressed="false">Circle z₀ around 0</button><button type="button" id="z00">z₀ = 0</button></div>
+      <h2 data-i18n="gZ"></h2>
+      <div class="row"><label for="zr">re</label><input id="zr" type="range" min="-2" max="2" step="0.001"><input class="num" id="zrO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-i18n-aria="aZr"></div>
+      <div class="row"><label for="zi">im</label><input id="zi" type="range" min="-2" max="2" step="0.001"><input class="num" id="ziO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-i18n-aria="aZi"></div>
+      <div class="btns"><button type="button" id="aZ" aria-pressed="false" data-i18n="aZ">Circle z₀ around 0</button><button type="button" id="z00">z₀ = 0</button></div>
+      <p class="note info" id="zInfo"></p>
     </div>
     <div class="group cc">
-      <h2>Parameter <span class="c">c</span></h2>
-      <div class="row"><label for="cr">re</label><input id="cr" type="range" min="-2" max="2" step="0.001"><input class="num" id="crO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Real part of c" title="Drag to scrub · click to type"></div>
-      <div class="row"><label for="ci">im</label><input id="ci" type="range" min="-2" max="2" step="0.001"><input class="num" id="ciO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Imaginary part of c" title="Drag to scrub · click to type"></div>
+      <h2 data-i18n="gC"></h2>
+      <div class="row"><label for="cr">re</label><input id="cr" type="range" min="-2" max="2" step="0.001"><input class="num" id="crO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-i18n-aria="aCr"></div>
+      <div class="row"><label for="ci">im</label><input id="ci" type="range" min="-2" max="2" step="0.001"><input class="num" id="ciO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-i18n-aria="aCi"></div>
       <div class="btns"><button type="button" id="aC" aria-pressed="false">Walk the cardioid edge</button></div>
+      <p class="note info" id="cInfo"></p>
     </div>
     <div class="group">
-      <h2>Formula and render</h2>
-      <div class="row"><label for="dd">d</label><input id="dd" type="range" min="1.5" max="6" step="0.01"><input class="num" id="ddO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Power d" title="Drag to scrub · click to type"></div>
-      <div class="row"><label for="it">iter</label><input id="it" type="range" min="50" max="1500" step="10"><input class="num" id="itO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Iterations" title="Drag to scrub · click to type"></div>
+      <h2 data-i18n="gF">Formula and render</h2>
+      <div class="row"><label for="dd">d</label><input id="dd" type="range" min="1.5" max="6" step="0.01"><input class="num" id="ddO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-i18n-aria="aD"></div>
+      <div class="row"><label for="it">iter</label><input id="it" type="range" min="50" max="1500" step="10"><input class="num" id="itO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-i18n-aria="aIt"></div>
       <div class="btns">
         <button type="button" id="d2">d = 2</button>
-        <select id="pal" aria-label="Palette"><option value="0">Ember</option><option value="1">Lagoon</option><option value="2">Prism</option><option value="3">Electric</option></select>
-        <label class="check"><input type="checkbox" id="orb"> Show orbit</label>
+        <select id="pal" data-i18n-aria="palAria"><option value="0" data-i18n="pal0">Ember</option><option value="1" data-i18n="pal1">Lagoon</option><option value="2" data-i18n="pal2">Prism</option><option value="3" data-i18n="pal3">Electric</option></select>
+        <label class="check"><input type="checkbox" id="orb"> <span data-i18n="orbit">Orbit of z₀</span></label>
+        <label class="check"><input type="checkbox" id="orb0"> <span data-i18n="orbit0">Orbit of 0</span></label>
       </div>
+      <p class="note info" id="dInfo"></p>
     </div>
   </section>
 </div>
@@ -172,7 +176,119 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;position:re
 <script>
 (() => {
 const $ = s => document.querySelector(s);
-const S = { z0:[0,0], c:[-0.123,0.745], th:0, d:2, it:300, pal:0, orbit:true };
+// ---------- Language (EN / FR) ----------
+const I18N={
+en:{
+  presets0:"Places to start…", presetsAria:"Places to start", presetNames:["Mandelbrot","Shifted start","Imaginary start","Half tilt","Cubic","Power 2.5"],
+  hide3d:"Hide 3D", show3d:"Show 3D", langBtn:"FR", langAria:"Passer en français",
+  about:"How to read this",
+  aboutBody:`<p><b>z → z<sup>d</sup> + c</b>, repeated from a starting point z₀. Coloured points escape to infinity (the colour shows how fast). Black points stay trapped forever.</p>
+<p>Two inputs, <b class="z">z₀</b> and <b class="c">c</b>, so the full set lives in 4D. Each picture is a flat cut through it.<br><b>Left:</b> c varies, z₀ fixed (z₀ = 0 gives the Mandelbrot set).<br><b>Right:</b> z₀ varies, c fixed (the Julia set of c).</p>
+<p><b>3D:</b> a slice one dimension thicker. Its face is the left picture at θ = 0° and the right one at θ = 90°. In between, θ turns the slice. Untick “Cut open” to see through it.</p>
+<p class="nerd">Under the hood: (z₀, c) = cos θ·(z<sub>f</sub> + t, s) + sin θ·(s, c<sub>f</sub> − t), with s complex and t real. The 4th coordinate, Im(cos θ·z₀ − sin θ·c), stays fixed. The solid is ray-marched with the distance estimate ½|z|·log|z| / |∇z|.</p>
+<p>Numbers: click to type, drag to scrub.</p>`,
+  zoomIn:"Zoom in", zoomOut:"Zoom out", reset:"Reset", resetView:"Reset view",
+  hintL:'drag to pan · scroll or double-click to zoom · click or drag ◆ to set <span class="c">c</span>',
+  hintR:'click or drag ● to set <span class="z">z₀</span> · white = orbit of z₀ · <span class="c">amber</span> = orbit of 0',
+  hintS:"drag to rotate · scroll to zoom",
+  solidTitle:"3D slice", sweep:"Sweep θ", spin:"Rotate view", cut:"Cut open",
+  gZ:'Starting point <span class="z">z₀</span>', gC:'Parameter <span class="c">c</span>', gF:"Formula and render",
+  aZ:"Circle z₀ around 0", walkCard:"Walk the cardioid edge", walkMain:"Walk the main bulb's edge",
+  orbit:"Orbit of z₀", orbit0:'Orbit of 0 <span class="c">(amber)</span>', palAria:"Palette", pal0:"Ember", pal1:"Lagoon", pal2:"Prism", pal3:"Electric",
+  numTitle:"Drag to scrub · click to type",
+  aTh:"θ value in degrees", aZr:"Real part of z₀", aZi:"Imaginary part of z₀", aCr:"Real part of c", aCi:"Imaginary part of c", aD:"Power d", aIt:"Iterations",
+  noGL:"This browser could not start WebGL, which the fractal renderer needs.",
+  noGL3:"This browser could not start WebGL, which the 3D view needs.",
+  lost3:"The graphics card stopped the 3D view. Reload the page to try again.",
+  mandelSet:"Mandelbrot set", multiSet:d=>`Multibrot set, d = ${d}`, mandelSlice:"Mandelbrot slice", multiSlice:"Multibrot slice", juliaTitle:"Filled Julia set",
+  tagFace:"face of the 3D cut", tagMove:m=>`move ${m} to reshape the solid`, fixed:"fixed:",
+  setName:d=>d===2?"Mandelbrot":`Multibrot d = ${d}`,
+  pts:p=>p===1?"a fixed point":`a ${p}-point loop`,
+  cEsc:(n,set,poly,l)=>`Orbit of 0 (amber) escapes to infinity in ${n} steps${l} → <b class="c">c</b> is outside ${set}.`+(poly?" Julia set: scattered dust.":""),
+  cCyc:(P,lam,set,poly)=>`Orbit of 0 (amber) is pulled into ${P} (|λ| = ${lam}) → <b class="c">c</b> is inside ${set}.`+(poly?" Julia set: one piece.":""),
+  cBnd:(N,set)=>`Orbit of 0 (amber) stays bounded but never settles into a loop → <b class="c">c</b> is on the edge of ${set}, or extremely close.`,
+  zEsc:(n,l)=>`<b class="z">z₀</b> escapes to infinity in ${n} steps${l} → outside the Julia set.`,
+  zCyc:P=>`<b class="z">z₀</b> is trapped, pulled into ${P} → inside the Julia set (black).`,
+  zBnd:N=>`<b class="z">z₀</b> stays bounded → in the Julia set, on its edge.`,
+  late:it=>` (more than the ${it} iterations drawn, so it still looks black)`,
+  dInt:d=>d===2?"":`Symmetry: ${d-1}-fold (Multibrot), ${d}-fold (Julia).`,
+  dFrac:"Non-integer d: the straight seams come from the branch cut of z<sup>d</sup>.",
+},
+fr:{
+  presets0:"Points de départ…", presetsAria:"Points de départ", presetNames:["Mandelbrot","Départ décalé","Départ imaginaire","Mi-rotation","Cubique","Puissance 2,5"],
+  hide3d:"Masquer la 3D", show3d:"Afficher la 3D", langBtn:"EN", langAria:"Switch to English",
+  about:"Comment lire ceci",
+  aboutBody:`<p><b>z → z<sup>d</sup> + c</b>, répété à partir d’un point de départ z₀. Les points colorés partent à l’infini (la couleur indique à quelle vitesse). Les points noirs restent piégés pour toujours.</p>
+<p>Deux entrées, <b class="z">z₀</b> et <b class="c">c</b> : l’ensemble complet vit donc en 4D. Chaque image en est une coupe plane.<br><b>Gauche :</b> c varie, z₀ fixé (z₀ = 0 donne l’ensemble de Mandelbrot).<br><b>Droite :</b> z₀ varie, c fixé (l’ensemble de Julia de c).</p>
+<p><b>3D :</b> une coupe plus épaisse d’une dimension. Sa face est l’image de gauche à θ = 0° et celle de droite à θ = 90°. Entre les deux, θ fait tourner la coupe. Décochez « Ouvrir la coupe » pour voir au travers.</p>
+<p class="nerd">Sous le capot : (z₀, c) = cos θ·(z<sub>f</sub> + t, s) + sin θ·(s, c<sub>f</sub> − t), avec s complexe et t réel. La 4e coordonnée, Im(cos θ·z₀ − sin θ·c), reste fixe. Le solide est rendu par lancer de rayons avec l’estimateur de distance ½|z|·log|z| / |∇z|.</p>
+<p>Nombres : cliquer pour saisir, glisser pour ajuster.</p>`,
+  zoomIn:"Zoomer", zoomOut:"Dézoomer", reset:"Réinit.", resetView:"Réinit. la vue",
+  hintL:'glisser pour déplacer · molette ou double-clic pour zoomer · cliquer ou glisser ◆ pour choisir <span class="c">c</span>',
+  hintR:'cliquer ou glisser ● pour choisir <span class="z">z₀</span> · blanc = orbite de z₀ · <span class="c">ambre</span> = orbite de 0',
+  hintS:"glisser pour tourner · molette pour zoomer",
+  solidTitle:"Coupe 3D", sweep:"Balayer θ", spin:"Tourner la vue", cut:"Ouvrir la coupe",
+  gZ:'Point de départ <span class="z">z₀</span>', gC:'Paramètre <span class="c">c</span>', gF:"Formule et rendu",
+  aZ:"Faire tourner z₀ autour de 0", walkCard:"Longer le bord de la cardioïde", walkMain:"Longer le bord du bulbe principal",
+  orbit:"Orbite de z₀", orbit0:'Orbite de 0 <span class="c">(ambre)</span>', palAria:"Palette", pal0:"Braise", pal1:"Lagon", pal2:"Prisme", pal3:"Électrique",
+  numTitle:"Glisser pour ajuster · cliquer pour saisir",
+  aTh:"Valeur de θ en degrés", aZr:"Partie réelle de z₀", aZi:"Partie imaginaire de z₀", aCr:"Partie réelle de c", aCi:"Partie imaginaire de c", aD:"Puissance d", aIt:"Itérations",
+  noGL:"Ce navigateur n’a pas pu démarrer WebGL, nécessaire au rendu des fractales.",
+  noGL3:"Ce navigateur n’a pas pu démarrer WebGL, nécessaire à la vue 3D.",
+  lost3:"La carte graphique a arrêté la vue 3D. Rechargez la page pour réessayer.",
+  mandelSet:"Ensemble de Mandelbrot", multiSet:d=>`Ensemble multibrot, d = ${d}`, mandelSlice:"Tranche de Mandelbrot", multiSlice:"Tranche multibrot", juliaTitle:"Ensemble de Julia rempli",
+  tagFace:"face de la coupe 3D", tagMove:m=>`déplacer ${m} déforme le solide`, fixed:"fixé :",
+  setName:d=>d===2?"Mandelbrot":`Multibrot d = ${d}`,
+  pts:p=>p===1?"un point fixe":`une boucle de ${p} points`,
+  cEsc:(n,set,poly,l)=>`L’orbite de 0 (ambre) part à l’infini en ${n} étapes${l} → <b class="c">c</b> est hors de ${set}.`+(poly?" Ensemble de Julia : une poussière de grains.":""),
+  cCyc:(P,lam,set,poly)=>`L’orbite de 0 (ambre) est attirée par ${P} (|λ| = ${lam}) → <b class="c">c</b> est dans ${set}.`+(poly?" Ensemble de Julia : d’un seul tenant.":""),
+  cBnd:(N,set)=>`L’orbite de 0 (ambre) reste bornée sans se stabiliser sur une boucle → <b class="c">c</b> est sur le bord de ${set}, ou tout près.`,
+  zEsc:(n,l)=>`<b class="z">z₀</b> part à l’infini en ${n} étapes${l} → hors de l’ensemble de Julia.`,
+  zCyc:P=>`<b class="z">z₀</b> est piégé, attiré par ${P} → dans l’ensemble de Julia (noir).`,
+  zBnd:N=>`<b class="z">z₀</b> reste borné → dans l’ensemble de Julia, sur son bord.`,
+  late:it=>` (plus que les ${it} itérations dessinées, donc encore noir)`,
+  dInt:d=>d===2?"":`Symétrie : ordre ${d-1} (Multibrot), ordre ${d} (Julia).`,
+  dFrac:"d non entier : les coutures droites viennent de la coupure de z<sup>d</sup>.",
+}};
+let LANG=(()=>{ try{ const v=localStorage.getItem("juliabrot-lang"); if(v==="en"||v==="fr") return v; }catch(e){} return (navigator.language||"").toLowerCase().startsWith("fr")?"fr":"en"; })();
+const T=k=>I18N[LANG][k];
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.innerHTML=T(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",T(el.dataset.i18nAria)));
+  document.querySelectorAll(".num").forEach(el=>el.title=T("numTitle"));
+  const lb=$("#lang"); lb.textContent=T("langBtn"); lb.lang=LANG==="en"?"fr":"en"; lb.setAttribute("aria-label",T("langAria"));
+}
+
+// ---------- Orbit analysis (what the notes under the controls report) ----------
+const ORBIT_N=3000, ESC2=1e4;
+function step(z,c,d){ if(d===2) return [z[0]*z[0]-z[1]*z[1]+c[0], 2*z[0]*z[1]+c[1]]; const p=cpow(z,d); return [p[0]+c[0],p[1]+c[1]]; }
+// Escape check: {esc:n} if |z| > 100 within ORBIT_N steps, else {z: where the orbit ended}.
+function orbitEnd(z,c,d){ for(let n=0;n<ORBIT_N;n++){ z=step(z,c,d); if(!(z[0]*z[0]+z[1]*z[1]<=ESC2)) return {esc:n+1}; } return {z}; }
+// Cycle the orbit has settled on, with its multiplier |λ| = |∏ d·z_k^(d−1)|, or null.
+function findCycle(z,c,d){
+  let w=z;
+  for(let p=1;p<=256;p++){ w=step(w,c,d);
+    if(Math.hypot(w[0]-z[0],w[1]-z[1])<1e-7*Math.max(1,Math.hypot(z[0],z[1]))){
+      let lam=[1,0], u=z; const pts=[];
+      for(let k=0;k<p;k++){ pts.push(u); const q=cpow(u,d-1), f=[d*q[0],d*q[1]]; lam=[lam[0]*f[0]-lam[1]*f[1], lam[0]*f[1]+lam[1]*f[0]]; u=step(u,c,d); }
+      return {per:p, lam:Math.hypot(lam[0],lam[1]), pts};
+    } }
+  return null;
+}
+// One analysis for both notes. The attracting cycle comes from the orbit of 0 (every attracting cycle of
+// z^d + c pulls in the critical point 0), and z₀ is "inside" only if its orbit ends on that same cycle,
+// so the two notes can never contradict each other.
+function analyseAll(z0,c,d){
+  const oc=orbitEnd([0,0],c,d), cyc=oc.esc?null:findCycle(oc.z,c,d), att=cyc&&cyc.lam<0.999?cyc:null;
+  const C=oc.esc?{esc:oc.esc}:att?{per:att.per,lam:att.lam}:{bnd:true};
+  const oz=orbitEnd(z0,c,d);
+  const Z=oz.esc?{esc:oz.esc}:att&&att.pts.some(q=>Math.hypot(q[0]-oz.z[0],q[1]-oz.z[1])<1e-4)?{per:att.per}:{bnd:true};
+  return {C,Z};
+}
+const fmtD=d=>String(+d.toFixed(2));
+const fmtLam=x=>x<1e-4?"0":x.toFixed(x<.01?4:3);
+const S = { z0:[0,0], c:[-0.123,0.745], th:0, d:2, it:300, pal:0, orbit:true, orbit0:false };
 const PAL = [
   [[.5,.5,.5],[.5,.5,.5],[1,1,1],[0,.10,.20]],
   [[.5,.5,.5],[.5,.5,.5],[1,1,.5],[.8,.9,.3]],
@@ -224,10 +340,11 @@ uniform float focal,ct,st,d,cutOn,lq; uniform int maxIt;
 const vec3 BMIN=vec3(-2.6,-2.4,-2.3), BMAX=vec3(2.3,2.4,2.3);
 vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
 vec2 cpow(vec2 z,float e){float r=length(z); if(r==0.)return vec2(0.); float a=atan(z.y,z.x)*e; return pow(r,e)*vec2(cos(a),sin(a));}
-// Flat 3D slice of C^2: p.xz = complex pixel s of the left panel, p.y = t along the real direction
+// Flat 3D slice of C^2: (p.x, -p.z) = complex pixel s of the left panel (so (Re s, Im s, t) is right-handed
+// and the face seen from above matches the 2D panel), p.y = t along the real direction
 // (cos θ, -sin θ) that the panel's plane turns toward as θ grows. The panel itself is t = 0.
 float deSet(vec3 p,out float trap){
-  vec2 s=vec2(p.x,p.z);
+  vec2 s=vec2(p.x,-p.z);
   vec2 z=ct*zf+st*s+vec2(ct*p.y,0.), c=ct*s+st*cq-vec2(st*p.y,0.);
   vec2 A=vec2(1.,0.), B=vec2(0.);
   float m2=dot(z,z); trap=m2; bool esc=false;
@@ -243,6 +360,7 @@ float deSet(vec3 p,out float trap){
   if(!esc) return 0.;
   vec2 Ds=st*A+ct*B, Dt=ct*A-st*B;
   float r=sqrt(m2);
+  // Distance estimate 0.5|z|log|z| / |grad z| with |grad z|^2 <= |Ds|^2 + |Dt|^2; the factor 2 is a safety margin.
   return 0.5*r*log(r)/sqrt(2.*dot(Ds,Ds)+dot(Dt,Dt));
 }
 float scene(vec3 p,out float trap,out float ds){ ds=deSet(p,trap); return cutOn>.5 ? max(ds,p.y) : ds; }
@@ -318,7 +436,7 @@ const DPR = () => Math.min(window.devicePixelRatio||1, 1.75);
 const views = ["L","R"].map(k => {
   const stage = $("#stage"+k), glc = stage.querySelector(".gl"), ov = stage.querySelector(".ov");
   let gl=null; try{ gl=setupGL(glc); }catch(e){ console.error(e); }
-  if(!gl){ const m=document.createElement("div"); m.className="nogl"; m.textContent="This browser could not start WebGL, which the fractal renderer needs."; stage.appendChild(m); }
+  if(!gl){ const m=document.createElement("div"); m.className="nogl"; m.textContent=T("noGL"); stage.appendChild(m); }
   return {k, stage, glc, ov, o:ov.getContext("2d"), gl, center:k==="L"?[-0.5,0]:[0,0], scale:1.6};
 });
 const homeView = v => { v.center = (v.k==="L" && S.d===2) ? [-0.5,0] : [0,0]; v.scale = 1.6; };
@@ -350,11 +468,14 @@ function drawGL(v){
 function cpow(z,e){ const r=Math.hypot(z[0],z[1]); if(r===0) return [0,0]; const a=Math.atan2(z[1],z[0])*e, R=Math.pow(r,e); return [R*Math.cos(a),R*Math.sin(a)]; }
 function drawOv(v){
   const o=v.o, dpr=DPR(); o.setTransform(dpr,0,0,dpr,0,0); o.clearRect(0,0,v.ov.width,v.ov.height);
-  if(v.k==="R" && S.orbit){
-    let z=S.z0.slice(); const pts=[toScreen(v,z)];
-    for(let i=0;i<120;i++){ const p=cpow(z,S.d); z=[p[0]+S.c[0],p[1]+S.c[1]]; if(!isFinite(z[0])||Math.hypot(z[0],z[1])>8) break; pts.push(toScreen(v,z)); }
-    o.lineWidth=1.2; o.strokeStyle="rgba(255,255,255,.55)"; o.beginPath(); pts.forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1])); o.stroke();
-    o.fillStyle="rgba(255,255,255,.85)"; pts.forEach((p,i)=>{ if(i){ o.beginPath(); o.arc(p[0],p[1],Math.max(1,2.4-i*.03),0,7); o.fill(); } });
+  if(v.k==="R"){
+    // amber = orbit of 0 (what the c note is about), white = orbit of z0 (what the z0 note is about)
+    const trace=(z0,line,dot,dash)=>{ let z=z0.slice(); const pts=[toScreen(v,z)];
+      for(let i=0;i<120;i++){ const p=cpow(z,S.d); z=[p[0]+S.c[0],p[1]+S.c[1]]; if(!isFinite(z[0])||Math.hypot(z[0],z[1])>8) break; pts.push(toScreen(v,z)); }
+      o.setLineDash(dash); o.lineWidth=1.2; o.strokeStyle=line; o.beginPath(); pts.forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1])); o.stroke(); o.setLineDash([]);
+      o.fillStyle=dot; pts.forEach((p,i)=>{ if(i){ o.beginPath(); o.arc(p[0],p[1],Math.max(1,2.4-i*.03),0,7); o.fill(); } }); };
+    if(S.orbit0&&(S.z0[0]!==0||S.z0[1]!==0)) trace([0,0],"rgba(242,181,68,.6)","rgba(242,181,68,.9)",[4,3]);
+    if(S.orbit) trace(S.z0,"rgba(255,255,255,.55)","rgba(255,255,255,.85)",[]);
   }
   const mw=markerWorld(v); if(!mw) return;
   const [x,y]=toScreen(v,mw), col=getComputedStyle(document.documentElement).getPropertyValue(v.k==="R"?"--z":"--c").trim();
@@ -397,13 +518,14 @@ views.forEach(v=>{
   }));
 });
 
+
 // ---------- 3D solid ----------
 const solid=(()=>{
   const stage=$("#stageS"), glc=stage.querySelector(".gl"), ov=stage.querySelector(".ov");
   let gl=null; try{ gl=setupGL(glc,FS3,["res","zf","cq","camP","camF","camR","camU","pa","pb","pc","pd","colZ","focal","ct","st","d","cutOn","lq","maxIt"]); }catch(e){ console.error(e); }
   const fail=msg=>{ const m=document.createElement("div"); m.className="nogl"; m.textContent=msg; stage.appendChild(m); };
-  if(!gl) fail("This browser could not start WebGL, which the 3D view needs.");
-  glc.addEventListener("webglcontextlost",e=>{ e.preventDefault(); solid.lost=true; fail("The graphics card stopped the 3D view. Reload the page to try again."); });
+  if(!gl) fail(T("noGL3"));
+  glc.addEventListener("webglcontextlost",e=>{ e.preventDefault(); solid.lost=true; fail(T("lost3")); });
   return {stage,glc,ov,o:ov.getContext("2d"),gl,yaw:.62,pitch:.48,dist:6.6,cut:true,spin:false,key:"",last:0,q:0,dirty:true,raf:0,visible:true,lost:false,drag:null};
 })();
 const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
@@ -440,8 +562,8 @@ function drawSolidOv(c){
   const o=solid.o, dpr=DPR(); o.setTransform(dpr,0,0,dpr,0,0); o.clearRect(0,0,solid.ov.width,solid.ov.height);
   const ox=46, oy=46; o.font="12px 'IBM Plex Mono', monospace"; o.textAlign="center"; o.textBaseline="middle";
   const deg=Math.round(S.th*360/Math.PI)/2;
-  const lab = deg===0 ? ["Re c","Im c","Re z₀"] : deg===90 ? ["Re z₀","Im z₀","−Re c"] : ["Re s","Im s","turn"];
-  [[[1,0,0],lab[0],"#6fd3c7"],[[0,0,1],lab[1],"#6fd3c7"],[[0,1,0],lab[2],"#e8e5dc"]].forEach(([a,lab,col])=>{
+  const lab = deg===0 ? ["Re c","Im c","Re z₀"] : deg===90 ? ["Re z₀","Im z₀","−Re c"] : ["Re s","Im s","t"];
+  [[[1,0,0],lab[0],"#6fd3c7"],[[0,0,-1],lab[1],"#6fd3c7"],[[0,1,0],lab[2],"#e8e5dc"]].forEach(([a,lab,col])=>{
     const x=V3.dot(a,c.r), y=-V3.dot(a,c.u);
     o.strokeStyle=col; o.lineWidth=1.5; o.beginPath(); o.moveTo(ox,oy); o.lineTo(ox+x*24,oy+y*24); o.stroke();
     o.fillStyle=col; o.fillText(lab,ox+x*36,oy+y*36);
@@ -467,21 +589,28 @@ const fmtC=p=>`${p[0].toFixed(3)} ${p[1]<0?"−":"+"} ${Math.abs(p[1]).toFixed(3
 function sync(){
   $("#zr").value=S.z0[0]; $("#zi").value=S.z0[1]; $("#cr").value=S.c[0]; $("#ci").value=S.c[1];
   const deg=S.th*180/Math.PI; $("#th3").value=deg; $("#dd").value=S.d; $("#it").value=S.it;
-  $("#pal").value=S.pal; $("#orb").checked=S.orbit;
+  $("#pal").value=S.pal; $("#orb").checked=S.orbit; $("#orb0").checked=S.orbit0;
   for(const id in FIELDS){ const f=FIELDS[id]; if(document.activeElement!==f.el) f.el.value=f.f(f.get()); }
   const r=Math.round(deg*2)/2;
-  $("#lTitle").textContent=(S.z0[0]===0&&S.z0[1]===0&&S.d===2)?"Mandelbrot set":"Mandelbrot slice";
+  const z0is0=S.z0[0]===0&&S.z0[1]===0, dd=fmtD(S.d), poly=Number.isInteger(S.d)&&S.d>=2;
+  $("#lTitle").textContent= z0is0 ? (S.d===2?T("mandelSet"):T("multiSet")(dd)) : (S.d===2?T("mandelSlice"):T("multiSlice"));
+  $("#rTitle").textContent=T("juliaTitle");
+  $("#aC").textContent=S.d===2?T("walkCard"):T("walkMain");
+  const set=T("setName")(S.d===2?2:dd), {C:ac,Z:az}=analyseAll(S.z0.slice(),S.c,S.d), late=n=>n>S.it?T("late")(S.it):"";
+  $("#cInfo").innerHTML = ac.esc ? T("cEsc")(ac.esc,set,poly,late(ac.esc)) : ac.per ? T("cCyc")(T("pts")(ac.per),fmtLam(ac.lam),set,poly) : T("cBnd")(ORBIT_N,set);
+  $("#zInfo").innerHTML = az.esc ? T("zEsc")(az.esc,late(az.esc)) : az.per ? T("zCyc")(T("pts")(az.per)) : T("zBnd")(ORBIT_N);
+  $("#dInfo").innerHTML = poly ? T("dInt")(S.d) : T("dFrac");
   $("#lSub").textContent=`pixels = c · z₀ = ${fmtC(S.z0)}`;
   $("#rSub").textContent=`pixels = z₀ · c = ${fmtC(S.c)}`;
   const face = r===0?"L":r===90?"R":"";
-  const setTag=(el,fig,me,mark)=>{ el.textContent = face===me?"face of the 3D cut":face?`move ${mark} to reshape the solid`:"";
+  const setTag=(el,fig,me,mark)=>{ el.textContent = face===me?T("tagFace"):face?T("tagMove")(mark):"";
     el.className="tag"+(face===me?" face":""); fig.classList.toggle("face",face===me); };
   setTag($("#lTag"),$("#figL"),"L","◆"); setTag($("#rTag"),$("#figR"),"R","●");
   const ks=Math.cos(S.th)**2*S.z0[1]-Math.sin(S.th)**2*S.c[1];
-  $("#sSub").title = $("#sSub").textContent = r===0 ? `fixed: Im z₀ = ${fmt(S.z0[1])}` : r===90 ? `fixed: Im c = ${fmt(S.c[1])}` : `fixed: Im(cos θ·z₀−sin θ·c) = ${fmt(ks)}`;
+  $("#sSub").title = $("#sSub").textContent = `${T("fixed")} ` + (r===0 ? `Im z₀ = ${fmt(S.z0[1])}` : r===90 ? `Im c = ${fmt(S.c[1])}` : `Im(cos θ·z₀−sin θ·c) = ${fmt(ks)}`);
   req(); touchSolid();
 }
-function setHide3d(on){ $(".wrap").classList.toggle("no3d",on); $("#hide3d").setAttribute("aria-pressed",String(on)); $("#hide3d").textContent=on?"Show 3D":"Hide 3D";
+function setHide3d(on){ $(".wrap").classList.toggle("no3d",on); $("#hide3d").setAttribute("aria-pressed",String(on)); $("#hide3d").textContent=on?T("show3d"):T("hide3d");
   try{ localStorage.setItem("seedspace-hide3d",on?"1":""); }catch(e){} }
 $("#hide3d").addEventListener("click",()=>setHide3d(!$(".wrap").classList.contains("no3d")));
 try{ if(localStorage.getItem("seedspace-hide3d")) setHide3d(true); }catch(e){}
@@ -541,15 +670,24 @@ for(const id in FIELDS){
 }
 $("#pal").addEventListener("change",e=>{S.pal=+e.target.value;sync();});
 $("#orb").addEventListener("change",e=>{S.orbit=e.target.checked;sync();});
+$("#orb0").addEventListener("change",e=>{S.orbit0=e.target.checked;sync();});
 $("#z00").addEventListener("click",()=>{S.z0=[0,0];stopAnim("z0");sync();});
 $("#d2").addEventListener("click",()=>{S.d=2;sync();});
-PRESETS.forEach((p,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=p.n; $("#presets").appendChild(o); });
+PRESETS.forEach((p,i)=>{ const o=document.createElement("option"); o.value=i; o.className="preset"; $("#presets").appendChild(o); });
+function setLang(l){ LANG=l; try{ localStorage.setItem("juliabrot-lang",l); }catch(e){}
+  applyLang(); document.querySelectorAll("#presets .preset").forEach((o,i)=>o.textContent=T("presetNames")[i]);
+  const h=$(".wrap").classList.contains("no3d"); $("#hide3d").textContent=h?T("show3d"):T("hide3d"); sync(); }
+$("#lang").addEventListener("click",()=>setLang(LANG==="en"?"fr":"en"));
 $("#presets").addEventListener("change",e=>{ const p=PRESETS[e.target.value]; e.target.value=""; if(!p) return;
   ["z0","c","tilt"].forEach(stopAnim); Object.assign(S,{z0:p.z0.slice(),c:p.c.slice(),th:p.th*Math.PI/180,d:p.d}); views.forEach(homeView); sync(); });
 
 // Animations
 const anim={z0:false,c:false,tilt:false}, ph={z0:0,zr:.5,c:0,tilt:0}, btn={z0:"#aZ",c:"#aC",tilt:"#aT"};
 let looping=false, last=null;
+// Edge of the main component: z = r e^{i phi} with |d z^(d-1)| = 1 is a neutral fixed point, and c = z - z^d.
+// phi stays in (-pi, pi] so z^d agrees with the principal branch the shaders use. d = 2 gives the cardioid.
+function mainEdge(t,d){ const phi=((t+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI, rr=Math.pow(1/d,1/(d-1));
+  const z=[rr*Math.cos(phi),rr*Math.sin(phi)], zd=cpow(z,d); return [z[0]-zd[0],z[1]-zd[1]]; }
 function stopAnim(k){ anim[k]=false; $(btn[k]).setAttribute("aria-pressed","false"); }
 function toggle(k){
   anim[k]=!anim[k]; $(btn[k]).setAttribute("aria-pressed",String(anim[k]));
@@ -562,7 +700,7 @@ function toggle(k){
 function tick(ts){
   const dt=last==null?0:Math.min(ts-last,50); last=ts;
   if(anim.z0){ ph.z0+=dt*0.0005; S.z0=[ph.zr*Math.cos(ph.z0), ph.zr*Math.sin(ph.z0)]; }
-  if(anim.c){ ph.c+=dt*0.00022; const t=ph.c; S.c=[Math.cos(t)/2-Math.cos(2*t)/4, Math.sin(t)/2-Math.sin(2*t)/4]; }
+  if(anim.c){ ph.c+=dt*0.00022; S.c=mainEdge(ph.c,S.d); }
   if(anim.tilt){ ph.tilt+=dt*0.0006; S.th=(0.5-0.5*Math.cos(ph.tilt))*Math.PI/2; }
   sync();
   if(anim.z0||anim.c||anim.tilt) requestAnimationFrame(tick); else looping=false;
@@ -571,7 +709,7 @@ $("#aZ").addEventListener("click",()=>toggle("z0"));
 $("#aC").addEventListener("click",()=>toggle("c"));
 $("#aT").addEventListener("click",()=>toggle("tilt"));
 
-sync();
+setLang(LANG);
 })();
 </script>
 
