@@ -1,0 +1,577 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Seed Space</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: the two fractal planes lead, the 3D slice sits beside them in a narrower third column; controls wrap below.
+   Single dark look on purpose: fractals read best on black. Amber = c, teal = z0, everywhere. */
+:root{
+  --bg:#0b0d12; --panel:#121620; --line:#252b3a; --fg:#e8e5dc; --muted:#8d93a5; --c:#f2b544; --z:#6fd3c7;
+  --display:"Sora",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1480px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+header{display:grid;gap:6px}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(1.5rem,3vw,2.1rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 .eq{font-family:var(--mono);font-weight:400;font-size:.5em;color:var(--muted);margin-left:.7em;white-space:nowrap}
+.lede{margin:0;color:var(--muted);max-width:75ch}
+.lede b{font-weight:500}
+.c{color:var(--c)} .z{color:var(--z)}
+.planes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.78fr);gap:14px;align-items:start}
+@media (max-width:1100px){.planes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.solidfig{grid-column:1/-1}.solidfig .stage{aspect-ratio:16/9}}
+@media (max-width:760px){.planes{grid-template-columns:minmax(0,1fr)}.solidfig .stage{aspect-ratio:1}}
+#stageS{cursor:grab} #stageS:active{cursor:grabbing}
+.tag{font:500 11px var(--body);letter-spacing:.02em;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--fg);white-space:nowrap}
+.tag:empty{display:none}
+.cap>span:last-child{flex-basis:100%}
+.cap .tag{margin-left:auto}
+.tag.face{color:var(--z);border-color:var(--z)}
+figure.face .stage{border-color:var(--z);box-shadow:0 0 0 1px var(--z)}
+.solidfig .row{grid-template-columns:1.2em minmax(0,1fr) 5.8em}
+figure{margin:0;min-width:0;display:grid;gap:8px;align-content:start}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.cap strong{font-family:var(--display);font-size:14.5px;color:var(--fg);font-weight:500}
+.stage{position:relative;aspect-ratio:1;max-width:100%;border-radius:6px;overflow:hidden;background:#000;border:1px solid var(--line);touch-action:none;cursor:crosshair;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .ov{pointer-events:none}
+.hint{position:absolute;left:8px;bottom:8px;right:8px;font:11.5px/1.4 var(--mono);color:#d4d7df;pointer-events:none;text-shadow:0 1px 2px #000,0 0 6px #000}
+.zoom{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.zoom button{background:rgba(8,10,14,.72);min-width:30px;padding:4px 8px}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--muted)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;display:grid;gap:12px;align-content:start;min-width:0}
+.group h2{margin:0;font:600 11.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.row{display:grid;grid-template-columns:2.6em minmax(0,1fr) 5.8em;align-items:center;gap:10px}
+.row label{font-family:var(--mono);font-size:13px}
+.num{--acc:var(--fg);width:100%;min-width:0;box-sizing:border-box;font:13px var(--mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--fg);caret-color:var(--acc);
+  background:transparent;border:1px solid transparent;border-radius:4px;padding:3px 6px;cursor:ew-resize;
+  transition:border-color .15s,background-color .15s,box-shadow .2s,transform .18s cubic-bezier(.3,1.6,.5,1)}
+.zc .num{--acc:var(--z)} .cc .num{--acc:var(--c)}
+.num:hover{border-color:var(--line)}
+.num.scrub{border-color:var(--acc);color:var(--acc)}
+.num:focus{outline:none;cursor:text;background:var(--bg);border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent);transform:scale(1.08)}
+.num.ok{animation:numok .7s ease-out}
+.num.bad{animation:numbad .12s 3;border-color:#e0736a}
+@keyframes numok{0%{background-color:color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}100%{background-color:transparent;box-shadow:0 0 0 10px transparent}}
+@keyframes numbad{0%,100%{transform:translateX(0)}33%{transform:translateX(-4px)}66%{transform:translateX(4px)}}
+input[type=range]{width:100%;margin:0;accent-color:var(--fg)}
+.zc input[type=range]{accent-color:var(--z)} .cc input[type=range]{accent-color:var(--c)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:500 13px var(--body);color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:4px;padding:6px 10px;cursor:pointer}
+select{background:var(--bg)}
+button:hover,select:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+:focus-visible{outline:2px solid var(--z);outline-offset:2px}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.legend{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:13.5px}
+.legend li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:baseline}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block;transform:translateY(1px)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;position:relative}
+.about summary{cursor:pointer;color:var(--muted);font-size:13.5px;list-style:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.about summary::-webkit-details-marker{display:none}
+.about summary:hover,.about[open] summary{color:var(--fg);border-color:var(--muted)}
+.about .pop{position:absolute;left:0;top:calc(100% + 8px);z-index:20;max-width:68ch;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.about .pop p{margin:0;color:var(--muted)}
+.about .pop b{font-weight:500}
+.controls .group{padding:10px 12px;gap:8px}
+.about .pop{width:min(68ch,calc(100vw - 32px));box-sizing:border-box}
+#hide3d,#presets{padding:2px 10px;border-radius:999px;font-size:13px}
+.wrap.no3d .solidfig,.wrap.no3d .tag{display:none}
+.wrap.no3d figure.face .stage{border-color:var(--line);box-shadow:none}
+.controls .group button{padding:4px 9px;font-size:12.5px}
+@media (min-width:1100px){
+  .wrap{--w:calc(var(--sq)*2.78 + 28px);
+    --sq:clamp(260px, min(calc((100vw - 2*max(16px,env(safe-area-inset-left,0px)) - 52px)/2.78), calc(100dvh - 300px)), 760px);
+    max-width:none;padding-block:12px;gap:12px}
+  header,.planes,.controls{width:var(--w);justify-self:center}
+  .planes{grid-template-columns:var(--sq) var(--sq) calc(var(--sq)*.78)}
+  .controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  /* 3D hidden: the panels take the full height and the controls move to a column on the right */
+  .wrap.no3d{--sq:clamp(260px, min(calc((100vw - 2*max(16px,env(safe-area-inset-left,0px)) - 340px)/2), calc(100dvh - 140px)), 1000px);
+    grid-template-columns:calc(var(--sq)*2 + 14px) 280px;justify-content:center;column-gap:16px}
+  .wrap.no3d header{grid-column:1/-1;width:auto;justify-self:stretch}
+  .wrap.no3d .planes{width:auto;grid-template-columns:var(--sq) var(--sq)}
+  .wrap.no3d .controls{width:auto;grid-template-columns:minmax(0,1fr);align-self:start;margin-top:52px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Seed Space <span class="eq">z<sub>n+1</sub> = z<sub>n</sub><sup>d</sup> + c</span></h1>
+    <select id="presets" aria-label="Places to start"><option value="">Places to start…</option></select>
+    <button type="button" id="hide3d" aria-pressed="false">Hide 3D</button>
+    <details class="about"><summary>How to read this</summary>
+      <div class="pop">
+        <p>Every point is a pair (<b class="z">z₀</b>, <b class="c">c</b>), so the full fractal lives in four dimensions. The left plane varies <b class="c">c</b> with z₀ held fixed: at z₀ = 0 it is the Mandelbrot set. The right plane varies <b class="z">z₀</b> with c held fixed: the Julia set of c.</p>
+        <p>The solid is a flat 3D slice of the 4D set. At θ = 0° its flat face is the left panel, and moving <b class="z">z₀</b> on the right reshapes it. At θ = 90° the face is the right panel, and moving <b class="c">c</b> on the left reshapes it.</p>
+        <p>The two planes together use all four directions, so no flat 3D slice can hold both. θ turns the slice from one to the other. With “Cut open” off, the slice shows through the solid.</p>
+        <p>Click any number to type a value (↑↓ to nudge, Shift for ×10), or drag it sideways to scrub.</p>
+      </div>
+    </details>
+  </header>
+
+  <section class="planes">
+    <figure id="figL">
+      <div class="cap"><strong id="lTitle">Mandelbrot set</strong><span class="tag" id="lTag"></span><span id="lSub">pixels = c</span></div>
+      <div class="stage" id="stageL">
+        <canvas class="gl"></canvas><canvas class="ov"></canvas>
+        <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="home">Reset</button></div>
+        <div class="hint">drag to pan · scroll or double-click to zoom · click or drag ◆ to set <span class="c">c</span></div>
+      </div>
+    </figure>
+    <figure id="figR">
+      <div class="cap"><strong>Julia set</strong><span class="tag" id="rTag"></span><span id="rSub">pixels = z₀</span></div>
+      <div class="stage" id="stageR">
+        <canvas class="gl"></canvas><canvas class="ov"></canvas>
+        <div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="home">Reset</button></div>
+        <div class="hint">click or drag ● to set <span class="z">z₀</span> · white line = orbit of z₀</div>
+      </div>
+    </figure>
+    <figure class="solidfig">
+      <div class="cap"><strong>Seed solid</strong><span id="sSub"></span></div>
+      <div class="stage" id="stageS">
+        <canvas class="gl"></canvas><canvas class="ov"></canvas>
+        <div class="zoom"><button type="button" id="s3reset">Reset view</button></div>
+        <div class="hint">drag to rotate · scroll to zoom</div>
+      </div>
+      <div class="row"><label for="th3">θ</label><input id="th3" type="range" min="0" max="90" step="0.5"><input class="num" id="th3O" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="θ value in degrees" title="Drag to scrub · click to type"></div>
+      <div class="btns"><button type="button" id="aT" aria-pressed="false">Sweep θ</button><button type="button" id="spin" aria-pressed="false">Rotate view</button><label class="check"><input type="checkbox" id="cut" checked> Cut open</label></div>
+    </figure>
+  </section>
+
+  <section class="controls">
+    <div class="group zc">
+      <h2>Seed <span class="z">z₀</span></h2>
+      <div class="row"><label for="zr">re</label><input id="zr" type="range" min="-2" max="2" step="0.001"><input class="num" id="zrO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Real part of z₀" title="Drag to scrub · click to type"></div>
+      <div class="row"><label for="zi">im</label><input id="zi" type="range" min="-2" max="2" step="0.001"><input class="num" id="ziO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Imaginary part of z₀" title="Drag to scrub · click to type"></div>
+      <div class="btns"><button type="button" id="aZ" aria-pressed="false">Circle z₀ around 0</button><button type="button" id="z00">z₀ = 0</button></div>
+    </div>
+    <div class="group cc">
+      <h2>Parameter <span class="c">c</span></h2>
+      <div class="row"><label for="cr">re</label><input id="cr" type="range" min="-2" max="2" step="0.001"><input class="num" id="crO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Real part of c" title="Drag to scrub · click to type"></div>
+      <div class="row"><label for="ci">im</label><input id="ci" type="range" min="-2" max="2" step="0.001"><input class="num" id="ciO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Imaginary part of c" title="Drag to scrub · click to type"></div>
+      <div class="btns"><button type="button" id="aC" aria-pressed="false">Walk the cardioid edge</button></div>
+    </div>
+    <div class="group">
+      <h2>Formula and render</h2>
+      <div class="row"><label for="dd">d</label><input id="dd" type="range" min="1.5" max="6" step="0.01"><input class="num" id="ddO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Power d" title="Drag to scrub · click to type"></div>
+      <div class="row"><label for="it">iter</label><input id="it" type="range" min="50" max="1500" step="10"><input class="num" id="itO" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Iterations" title="Drag to scrub · click to type"></div>
+      <div class="btns">
+        <button type="button" id="d2">d = 2</button>
+        <select id="pal" aria-label="Palette"><option value="0">Ember</option><option value="1">Lagoon</option><option value="2">Prism</option><option value="3">Electric</option></select>
+        <label class="check"><input type="checkbox" id="orb"> Show orbit</label>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const S = { z0:[0,0], c:[-0.123,0.745], th:0, d:2, it:300, pal:0, orbit:true };
+const PAL = [
+  [[.5,.5,.5],[.5,.5,.5],[1,1,1],[0,.10,.20]],
+  [[.5,.5,.5],[.5,.5,.5],[1,1,.5],[.8,.9,.3]],
+  [[.5,.5,.5],[.5,.5,.5],[1,1,1],[0,.33,.67]],
+  [[.5,.5,.5],[.5,.5,.5],[2,1,0],[.5,.2,.25]],
+];
+const PRESETS = [
+  {n:"Mandelbrot", z0:[0,0], c:[-0.123,0.745], th:0, d:2},
+  {n:"Shifted seed", z0:[0.6,0], c:[-0.75,0.11], th:0, d:2},
+  {n:"Imaginary seed", z0:[0,0.7], c:[0.285,0.01], th:0, d:2},
+  {n:"Half tilt", z0:[0,0], c:[-0.8,0.156], th:45, d:2},
+  {n:"Cubic", z0:[0,0], c:[0.4,0.55], th:0, d:3},
+  {n:"Power 2.5", z0:[0.2,0], c:[-0.5,0.5], th:0, d:2.5},
+];
+
+const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+const FS = `precision highp float;
+uniform vec2 res,center,z0p,cp; uniform float scale,ct,st,d; uniform int maxIt;
+uniform vec3 pa,pb,pc,pd;
+vec2 cpow(vec2 z,float e){float r=length(z); if(r==0.)return vec2(0.); float a=atan(z.y,z.x)*e; return pow(r,e)*vec2(cos(a),sin(a));}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*res)/(.5*min(res.x,res.y));
+  vec2 s=center+uv*scale;
+  vec2 c=ct*s+st*cp;
+  vec2 z=ct*z0p+st*s;
+  float n=0.,m2=dot(z,z); bool esc=false;
+  for(int i=0;i<1500;i++){
+    if(i>=maxIt)break;
+    if(d==2.) z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+c; else z=cpow(z,d)+c;
+    m2=dot(z,z);
+    if(m2>1e4){esc=true;break;}
+    n+=1.;
+  }
+  vec3 col;
+  if(esc){
+    float sn=n+1.-log(log(m2)*.5)/log(d);
+    float t=sn*.035;
+    col=pa+pb*cos(6.28318*(pc*t+pd));
+    col*=smoothstep(0.,6.,sn)*.85+.15;
+  } else {
+    col=vec3(.012,.014,.022)+.05*(pa+pb*cos(6.28318*(pc*sqrt(m2)*.4+pd)));
+  }
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const FS3 = `precision highp float;
+uniform vec2 res,zf,cq; uniform vec3 camP,camF,camR,camU,pa,pb,pc,pd,colZ;
+uniform float focal,ct,st,d,cutOn; uniform int maxIt;
+const vec3 BMIN=vec3(-2.6,-2.4,-2.3), BMAX=vec3(2.3,2.4,2.3);
+vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 cpow(vec2 z,float e){float r=length(z); if(r==0.)return vec2(0.); float a=atan(z.y,z.x)*e; return pow(r,e)*vec2(cos(a),sin(a));}
+// Flat 3D slice of C^2: p.xz = complex pixel s of the left panel, p.y = t along the real direction
+// (cos θ, -sin θ) that the panel's plane turns toward as θ grows. The panel itself is t = 0.
+float deSet(vec3 p,out float trap){
+  vec2 s=vec2(p.x,p.z);
+  vec2 z=ct*zf+st*s+vec2(ct*p.y,0.), c=ct*s+st*cq-vec2(st*p.y,0.);
+  vec2 A=vec2(1.,0.), B=vec2(0.);
+  float m2=dot(z,z); trap=m2; bool esc=false;
+  for(int i=0;i<120;i++){
+    if(i>=maxIt)break;
+    if(dot(A,A)+dot(B,B)>1e30) return 0.;
+    vec2 k = d==2. ? 2.*z : d*cpow(z,d-1.);
+    A=cmul(k,A); B=cmul(k,B)+vec2(1.,0.);
+    z = d==2. ? vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+c : cpow(z,d)+c;
+    m2=dot(z,z); trap=min(trap,m2);
+    if(m2>1e8){esc=true;break;}
+  }
+  if(!esc) return 0.;
+  vec2 Ds=st*A+ct*B, Dt=ct*A-st*B;
+  float r=sqrt(m2);
+  return 0.5*r*log(r)/sqrt(2.*dot(Ds,Ds)+dot(Dt,Dt));
+}
+float scene(vec3 p,out float trap,out float ds){ ds=deSet(p,trap); return cutOn>.5 ? max(ds,p.y) : ds; }
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*res)/(.5*min(res.x,res.y));
+  vec3 ro=camP, rd=normalize(camF*focal+uv.x*camR+uv.y*camU);
+  float px=1./(.5*min(res.x,res.y)*focal);
+  vec3 bg=mix(vec3(.03,.035,.05),vec3(.07,.08,.105),.5+.5*uv.y);
+  vec3 col=bg;
+  vec3 inv=1./rd, t0=(BMIN-ro)*inv, t1=(BMAX-ro)*inv, tmn=min(t0,t1), tmx=max(t0,t1);
+  float tN=max(max(tmn.x,tmn.y),tmn.z), tF=min(min(tmx.x,tmx.y),tmx.z), tHit=1e9;
+  if(tF>max(tN,0.)){
+    float t=max(tN,0.), trap, ds; bool hit=false;
+    for(int i=0;i<180;i++){
+      vec3 p=ro+rd*t; float h=scene(p,trap,ds);
+      if(h<1.2*px*t){hit=true;break;}
+      t+=h*.7; if(t>tF)break;
+    }
+    if(hit){
+      tHit=t; vec3 p=ro+rd*t; float tr2,ds2,e=max(px*t*.6,1e-4);
+      vec2 k=vec2(1.,-1.);
+      vec3 gr=k.xyy*scene(p+k.xyy*e,tr2,ds2)+k.yyx*scene(p+k.yyx*e,tr2,ds2)+k.yxy*scene(p+k.yxy*e,tr2,ds2)+k.xxx*scene(p+k.xxx*e,tr2,ds2);
+      vec3 n=dot(gr,gr)>0.?normalize(gr):-rd;
+      bool isCut=cutOn>.5 && ds<=0. && abs(p.y)<4.*px*t;
+      if(isCut) n=vec3(0.,1.,0.);
+      float occ=0.;
+      for(int j=1;j<=3;j++){ float hh=.05*float(j); occ+=(hh-scene(p+n*hh,tr2,ds2))/float(j); }
+      float ao=clamp(1.-2.5*occ,0.,1.);
+      vec3 L=normalize(vec3(-.5,.85,.35)), H=normalize(L-rd);
+      float dif=max(dot(n,L),0.), amb=.55+.45*n.y, sp=pow(max(dot(n,H),0.),40.)*.3;
+      vec3 base;
+      if(isCut) base=vec3(.88,.86,.8);
+      else { float tt=.1+.13*log(1.+8.*trap)+.06*p.y; base=pa+pb*cos(6.28318*(pc*tt+pd)); }
+      col=base*(.2*amb+.85*dif)*(.35+.65*ao)+sp*ao;
+      col=mix(col,bg,smoothstep(5.,14.,t)*.6);
+    }
+  }
+  // the left panel's plane, t = 0 (teal)
+  if(abs(rd.y)>1e-5){
+    float tp=-ro.y/rd.y;
+    if(tp>0.&&(tp<tHit||cutOn<.5)){ vec3 q=ro+rd*tp;
+      if(q.x>BMIN.x&&q.x<BMAX.x&&q.z>BMIN.z&&q.z<BMAX.z){
+        float edge=min(min(q.x-BMIN.x,BMAX.x-q.x),min(q.z-BMIN.z,BMAX.z-q.z));
+        vec2 g=abs(fract(q.xz+.5)-.5);
+        float a=.09+.7*(1.-smoothstep(0.,2.*px*tp,edge))+.12*(1.-smoothstep(0.,1.5*px*tp,min(g.x,g.y)));
+        if(cutOn>.5){ col=mix(col,colZ,a); }
+        else {
+          float tr3, dS=deSet(vec3(q.x,0.,q.z),tr3);
+          float inside=dS<=0.?1.:0., rim=(1.-inside)*(1.-smoothstep(.25*px*tp,1.1*px*tp,dS));
+          float front=tp<tHit?1.:.7;
+          col=mix(col,colZ,a*.8);
+          col=mix(col,vec3(.78,.83,.82),inside*.28*front);
+          col=mix(col,colZ,rim*.8*front);
+        }
+      } }
+  }
+  gl_FragColor=vec4(col,1.);
+}`;
+function setupGL(canvas, fs=FS, names=["res","center","scale","z0p","cp","ct","st","d","maxIt","pa","pb","pc","pd"]){
+  const g = canvas.getContext("webgl",{antialias:false,preserveDrawingBuffer:true});
+  if(!g) return null;
+  const sh=(t,src)=>{const s=g.createShader(t);g.shaderSource(s,src);g.compileShader(s);
+    if(!g.getShaderParameter(s,g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s;};
+  const p=g.createProgram(); g.attachShader(p,sh(g.VERTEX_SHADER,VS)); g.attachShader(p,sh(g.FRAGMENT_SHADER,fs));
+  g.linkProgram(p); g.useProgram(p);
+  const b=g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER,b); g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  const a=g.getAttribLocation(p,"p"); g.enableVertexAttribArray(a); g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
+  const L={}; for(const n of names) L[n]=g.getUniformLocation(p,n);
+  return {g,L};
+}
+
+const DPR = () => Math.min(window.devicePixelRatio||1, 1.75);
+const views = ["L","R"].map(k => {
+  const stage = $("#stage"+k), glc = stage.querySelector(".gl"), ov = stage.querySelector(".ov");
+  let gl=null; try{ gl=setupGL(glc); }catch(e){ console.error(e); }
+  if(!gl){ const m=document.createElement("div"); m.className="nogl"; m.textContent="This browser could not start WebGL, which the fractal renderer needs."; stage.appendChild(m); }
+  return {k, stage, glc, ov, o:ov.getContext("2d"), gl, center:k==="L"?[-0.5,0]:[0,0], scale:1.6};
+});
+const homeView = v => { v.center = (v.k==="L" && S.d===2) ? [-0.5,0] : [0,0]; v.scale = 1.6; };
+const tilt = v => v.k==="R" ? [0,1] : [1,0];
+const dims = v => { const w=v.stage.clientWidth, h=v.stage.clientHeight; return {w,h,m:.5*Math.min(w,h)}; };
+const toWorld = (v,x,y) => { const {w,h,m}=dims(v); return [v.center[0]+(x-w/2)/m*v.scale, v.center[1]-(y-h/2)/m*v.scale]; };
+const toScreen = (v,p) => { const {w,h,m}=dims(v); return [w/2+(p[0]-v.center[0])/v.scale*m, h/2-(p[1]-v.center[1])/v.scale*m]; };
+
+// Where the marker sits: on the right it is z0; on the left it is the pixel s whose c equals S.c.
+function markerWorld(v){
+  return v.k==="R" ? S.z0 : S.c;
+}
+function setFromScreen(v,x,y){
+  const s=toWorld(v,x,y);
+  if(v.k==="R"){ S.z0=s; stopAnim("z0"); }
+  else { S.c=s; stopAnim("c"); }
+  sync();
+}
+
+function drawGL(v){
+  if(!v.gl) return; const {g,L}=v.gl, P=PAL[S.pal], [ct,st]=tilt(v);
+  g.viewport(0,0,v.glc.width,v.glc.height);
+  g.uniform2f(L.res,v.glc.width,v.glc.height); g.uniform2f(L.center,v.center[0],v.center[1]); g.uniform1f(L.scale,v.scale);
+  g.uniform2f(L.z0p,S.z0[0],S.z0[1]); g.uniform2f(L.cp,S.c[0],S.c[1]); g.uniform1f(L.ct,ct); g.uniform1f(L.st,st);
+  g.uniform1f(L.d,S.d); g.uniform1i(L.maxIt,S.it);
+  g.uniform3fv(L.pa,P[0]); g.uniform3fv(L.pb,P[1]); g.uniform3fv(L.pc,P[2]); g.uniform3fv(L.pd,P[3]);
+  g.drawArrays(g.TRIANGLES,0,3);
+}
+function cpow(z,e){ const r=Math.hypot(z[0],z[1]); if(r===0) return [0,0]; const a=Math.atan2(z[1],z[0])*e, R=Math.pow(r,e); return [R*Math.cos(a),R*Math.sin(a)]; }
+function drawOv(v){
+  const o=v.o, dpr=DPR(); o.setTransform(dpr,0,0,dpr,0,0); o.clearRect(0,0,v.ov.width,v.ov.height);
+  if(v.k==="R" && S.orbit){
+    let z=S.z0.slice(); const pts=[toScreen(v,z)];
+    for(let i=0;i<120;i++){ const p=cpow(z,S.d); z=[p[0]+S.c[0],p[1]+S.c[1]]; if(!isFinite(z[0])||Math.hypot(z[0],z[1])>8) break; pts.push(toScreen(v,z)); }
+    o.lineWidth=1.2; o.strokeStyle="rgba(255,255,255,.55)"; o.beginPath(); pts.forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1])); o.stroke();
+    o.fillStyle="rgba(255,255,255,.85)"; pts.forEach((p,i)=>{ if(i){ o.beginPath(); o.arc(p[0],p[1],Math.max(1,2.4-i*.03),0,7); o.fill(); } });
+  }
+  const mw=markerWorld(v); if(!mw) return;
+  const [x,y]=toScreen(v,mw), col=getComputedStyle(document.documentElement).getPropertyValue(v.k==="R"?"--z":"--c").trim();
+  o.lineWidth=3; o.strokeStyle="rgba(0,0,0,.8)"; o.fillStyle=col; o.beginPath();
+  if(v.k==="R") o.arc(x,y,7,0,7); else { o.moveTo(x,y-9); o.lineTo(x+9,y); o.lineTo(x,y+9); o.lineTo(x-9,y); o.closePath(); }
+  o.stroke(); o.fill();
+}
+let pending=false;
+function req(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; views.forEach(v=>{ drawGL(v); drawOv(v); }); }); }
+
+function resize(v){ const dpr=DPR(), w=v.stage.clientWidth, h=v.stage.clientHeight;
+  for(const c of [v.glc,v.ov]){ c.width=Math.max(1,Math.round(w*dpr)); c.height=Math.max(1,Math.round(h*dpr)); } req(); }
+const ro=new ResizeObserver(es=>es.forEach(e=>{ const v=views.find(v=>v.stage===e.target); if(v) resize(v); }));
+views.forEach(v=>ro.observe(v.stage));
+
+// Pointer: drag empty space pans, drag a marker moves it, a click without movement sets the point.
+views.forEach(v=>{
+  let st=null;
+  const pos=e=>{ const r=v.stage.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  v.stage.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button")) return;
+    const [x,y]=pos(e), mw=markerWorld(v), ms=mw&&toScreen(v,mw);
+    st={x,y,c0:v.center.slice(),moved:false,mode:(ms&&Math.hypot(x-ms[0],y-ms[1])<18)?"mark":"pan"};
+    v.stage.setPointerCapture(e.pointerId);
+    if(st.mode==="mark") setFromScreen(v,x,y);
+  });
+  v.stage.addEventListener("pointermove",e=>{
+    if(!st) return; const [x,y]=pos(e);
+    if(st.mode==="mark"){ setFromScreen(v,x,y); return; }
+    if(Math.hypot(x-st.x,y-st.y)>4) st.moved=true;
+    if(st.moved){ const {m}=dims(v); v.center=[st.c0[0]-(x-st.x)/m*v.scale, st.c0[1]+(y-st.y)/m*v.scale]; req(); }
+  });
+  const end=e=>{ if(!st) return; if(st.mode==="pan"&&!st.moved&&e.type==="pointerup"){ const [x,y]=pos(e); setFromScreen(v,x,y); } st=null; };
+  v.stage.addEventListener("pointerup",end); v.stage.addEventListener("pointercancel",end);
+  const zoomAt=(x,y,f)=>{ const w=toWorld(v,x,y); v.scale*=f; v.center=[w[0]+(v.center[0]-w[0])*f, w[1]+(v.center[1]-w[1])*f]; req(); };
+  v.stage.addEventListener("wheel",e=>{ e.preventDefault(); const [x,y]=pos(e); zoomAt(x,y,Math.exp(e.deltaY*0.0015)); },{passive:false});
+  v.stage.addEventListener("dblclick",e=>{ if(e.target.closest("button")) return; const [x,y]=pos(e); zoomAt(x,y,0.5); });
+  v.stage.querySelectorAll(".zoom button").forEach(b=>b.addEventListener("click",()=>{
+    const {w,h}=dims(v); if(b.dataset.z==="in") zoomAt(w/2,h/2,0.5); else if(b.dataset.z==="out") zoomAt(w/2,h/2,2); else { homeView(v); req(); }
+  }));
+});
+
+// ---------- 3D solid ----------
+const solid=(()=>{
+  const stage=$("#stageS"), glc=stage.querySelector(".gl"), ov=stage.querySelector(".ov");
+  let gl=null; try{ gl=setupGL(glc,FS3,["res","zf","cq","camP","camF","camR","camU","pa","pb","pc","pd","colZ","focal","ct","st","d","cutOn","maxIt"]); }catch(e){ console.error(e); }
+  const fail=msg=>{ const m=document.createElement("div"); m.className="nogl"; m.textContent=msg; stage.appendChild(m); };
+  if(!gl) fail("This browser could not start WebGL, which the 3D view needs.");
+  glc.addEventListener("webglcontextlost",e=>{ e.preventDefault(); solid.lost=true; fail("The graphics card stopped the 3D view. Reload the page to try again."); });
+  return {stage,glc,ov,o:ov.getContext("2d"),gl,yaw:.62,pitch:.48,dist:6.6,cut:true,spin:false,key:"",last:0,q:0,dirty:true,raf:0,visible:true,lost:false,drag:null};
+})();
+const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  norm:a=>{const l=Math.hypot(...a);return a.map(x=>x/l);},dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]};
+function camera(){ const T=[-0.4*Math.cos(S.th),0,0], cp=Math.cos(solid.pitch);
+  const pos=[T[0]+solid.dist*cp*Math.sin(solid.yaw), T[1]+solid.dist*Math.sin(solid.pitch), T[2]+solid.dist*cp*Math.cos(solid.yaw)];
+  const f=V3.norm(V3.sub(T,pos)), r=V3.norm(V3.cross(f,[0,1,0])), u=V3.cross(r,f); return {pos,f,r,u}; }
+function touchSolid(){
+  const k=[S.z0[0],S.z0[1],S.c[0],S.c[1],S.th,S.d,S.pal,S.it,solid.cut,solid.yaw,solid.pitch,solid.dist].join();
+  if(k!==solid.key){ solid.key=k; solid.last=performance.now(); solid.dirty=true; }
+  if(!solid.raf) solid.raf=requestAnimationFrame(renderSolid);
+}
+let upgradeTimer=0;
+function renderSolid(){
+  solid.raf=0; if(!solid.gl||solid.lost||!solid.visible) return;
+  const busy=solid.spin||!!solid.drag||performance.now()-solid.last<250, q=busy?.42:1;
+  if(!solid.dirty&&q===solid.q) return;
+  const w=solid.stage.clientWidth, h=solid.stage.clientHeight;
+  let s=Math.min(window.devicePixelRatio||1,1.5)*q; if(w*h*s*s>560000) s=Math.sqrt(560000/(w*h))*(busy?.42:1);
+  const W=Math.max(1,Math.round(w*s)), H=Math.max(1,Math.round(h*s));
+  if(solid.glc.width!==W||solid.glc.height!==H){ solid.glc.width=W; solid.glc.height=H; }
+  const {g,L}=solid.gl, c=camera(), P=PAL[S.pal];
+  g.viewport(0,0,W,H); g.uniform2f(L.res,W,H);
+  g.uniform3fv(L.camP,c.pos); g.uniform3fv(L.camF,c.f); g.uniform3fv(L.camR,c.r); g.uniform3fv(L.camU,c.u); g.uniform1f(L.focal,2);
+  g.uniform2f(L.zf,S.z0[0],S.z0[1]); g.uniform2f(L.cq,S.c[0],S.c[1]); g.uniform1f(L.ct,Math.cos(S.th)); g.uniform1f(L.st,Math.sin(S.th));
+  g.uniform1f(L.d,S.d); g.uniform1f(L.cutOn,solid.cut?1:0); g.uniform1i(L.maxIt,Math.max(32,Math.min(100,Math.round(S.it/6))));
+  g.uniform3fv(L.pa,P[0]); g.uniform3fv(L.pb,P[1]); g.uniform3fv(L.pc,P[2]); g.uniform3fv(L.pd,P[3]);
+  g.uniform3f(L.colZ,.435,.827,.78);
+  g.drawArrays(g.TRIANGLES,0,3);
+  solid.dirty=false; solid.q=q; drawSolidOv(c);
+  if(busy){ clearTimeout(upgradeTimer); upgradeTimer=setTimeout(touchSolid,280); }
+}
+function drawSolidOv(c){
+  const o=solid.o, dpr=DPR(); o.setTransform(dpr,0,0,dpr,0,0); o.clearRect(0,0,solid.ov.width,solid.ov.height);
+  const ox=46, oy=46; o.font="12px 'IBM Plex Mono', monospace"; o.textAlign="center"; o.textBaseline="middle";
+  const deg=Math.round(S.th*360/Math.PI)/2;
+  const lab = deg===0 ? ["Re c","Im c","Re z₀"] : deg===90 ? ["Re z₀","Im z₀","−Re c"] : ["Re s","Im s","turn"];
+  [[[1,0,0],lab[0],"#6fd3c7"],[[0,0,1],lab[1],"#6fd3c7"],[[0,1,0],lab[2],"#e8e5dc"]].forEach(([a,lab,col])=>{
+    const x=V3.dot(a,c.r), y=-V3.dot(a,c.u);
+    o.strokeStyle=col; o.lineWidth=1.5; o.beginPath(); o.moveTo(ox,oy); o.lineTo(ox+x*24,oy+y*24); o.stroke();
+    o.fillStyle=col; o.fillText(lab,ox+x*36,oy+y*36);
+  });
+}
+new ResizeObserver(()=>{ const dpr=DPR(); solid.ov.width=Math.round(solid.stage.clientWidth*dpr); solid.ov.height=Math.round(solid.stage.clientHeight*dpr); solid.dirty=true; touchSolid(); }).observe(solid.stage);
+new IntersectionObserver(es=>{ solid.visible=es[es.length-1].isIntersecting; if(solid.visible){ solid.dirty=true; touchSolid(); } }).observe(solid.stage);
+solid.stage.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return;
+  solid.drag={x:e.clientX,y:e.clientY,yaw:solid.yaw,pitch:solid.pitch}; solid.stage.setPointerCapture(e.pointerId); });
+solid.stage.addEventListener("pointermove",e=>{ const d=solid.drag; if(!d) return;
+  solid.yaw=d.yaw-(e.clientX-d.x)*0.008; solid.pitch=Math.max(-1.45,Math.min(1.45,d.pitch+(e.clientY-d.y)*0.008)); touchSolid(); });
+const endDrag=()=>{ if(solid.drag){ solid.drag=null; solid.last=performance.now(); touchSolid(); } };
+solid.stage.addEventListener("pointerup",endDrag); solid.stage.addEventListener("pointercancel",endDrag);
+solid.stage.addEventListener("wheel",e=>{ e.preventDefault(); solid.dist=Math.max(2.2,Math.min(14,solid.dist*Math.exp(e.deltaY*0.0012))); touchSolid(); },{passive:false});
+$("#s3reset").addEventListener("click",()=>{ Object.assign(solid,{yaw:.62,pitch:.48,dist:6.6}); touchSolid(); });
+$("#cut").addEventListener("change",e=>{ solid.cut=e.target.checked; touchSolid(); });
+function spinLoop(){ if(!solid.spin) return; solid.yaw+=0.005; touchSolid(); requestAnimationFrame(spinLoop); }
+$("#spin").addEventListener("click",e=>{ solid.spin=!solid.spin; e.currentTarget.setAttribute("aria-pressed",String(solid.spin)); if(solid.spin) requestAnimationFrame(spinLoop); else touchSolid(); });
+
+// Controls
+const fmt=x=>(x<0?"−":"+")+Math.abs(x).toFixed(3);
+const fmtC=p=>`${p[0].toFixed(3)} ${p[1]<0?"−":"+"} ${Math.abs(p[1]).toFixed(3)}i`;
+function sync(){
+  $("#zr").value=S.z0[0]; $("#zi").value=S.z0[1]; $("#cr").value=S.c[0]; $("#ci").value=S.c[1];
+  const deg=S.th*180/Math.PI; $("#th3").value=deg; $("#dd").value=S.d; $("#it").value=S.it;
+  $("#pal").value=S.pal; $("#orb").checked=S.orbit;
+  for(const id in FIELDS){ const f=FIELDS[id]; if(document.activeElement!==f.el) f.el.value=f.f(f.get()); }
+  const r=Math.round(deg*2)/2;
+  $("#lTitle").textContent=(S.z0[0]===0&&S.z0[1]===0&&S.d===2)?"Mandelbrot set":"Mandelbrot slice";
+  $("#lSub").textContent=`pixels = c · z₀ = ${fmtC(S.z0)}`;
+  $("#rSub").textContent=`pixels = z₀ · c = ${fmtC(S.c)}`;
+  const face = r===0?"L":r===90?"R":"";
+  const setTag=(el,fig,me,mark)=>{ el.textContent = face===me?"face of the 3D cut":face?`move ${mark} to reshape the solid`:"";
+    el.className="tag"+(face===me?" face":""); fig.classList.toggle("face",face===me); };
+  setTag($("#lTag"),$("#figL"),"L","◆"); setTag($("#rTag"),$("#figR"),"R","●");
+  const ks=Math.cos(S.th)**2*S.z0[1]-Math.sin(S.th)**2*S.c[1];
+  $("#sSub").textContent = r===0 ? `held fixed: Im z₀ = ${fmt(S.z0[1])}` : r===90 ? `held fixed: Im c = ${fmt(S.c[1])}` : `held fixed: Im(cos θ·z₀ − sin θ·c) = ${fmt(ks)}`;
+  req(); touchSolid();
+}
+function setHide3d(on){ $(".wrap").classList.toggle("no3d",on); $("#hide3d").setAttribute("aria-pressed",String(on)); $("#hide3d").textContent=on?"Show 3D":"Hide 3D";
+  try{ localStorage.setItem("seedspace-hide3d",on?"1":""); }catch(e){} }
+$("#hide3d").addEventListener("click",()=>setHide3d(!$(".wrap").classList.contains("no3d")));
+try{ if(localStorage.getItem("seedspace-hide3d")) setHide3d(true); }catch(e){}
+const bind=(id,f)=>$(id).addEventListener("input",e=>{ f(+e.target.value); sync(); });
+bind("#zr",x=>{S.z0=[x,S.z0[1]];stopAnim("z0");}); bind("#zi",x=>{S.z0=[S.z0[0],x];stopAnim("z0");});
+bind("#cr",x=>{S.c=[x,S.c[1]];stopAnim("c");});   bind("#ci",x=>{S.c=[S.c[0],x];stopAnim("c");});
+bind("#th3",x=>{S.th=x*Math.PI/180;stopAnim("tilt");}); bind("#dd",x=>{S.d=x;}); bind("#it",x=>{S.it=x;});
+
+// Typed values: click to type (Enter to apply, Esc to cancel, ↑↓ to nudge, Shift ×10), or drag sideways to scrub.
+// A typed value glides to its target so the fractals morph instead of jumping.
+const FIELDS={
+  zrO:{get:()=>S.z0[0],set:v=>{S.z0=[v,S.z0[1]];stopAnim("z0");},min:-4,max:4,step:.001,nudge:.01,f:fmt},
+  ziO:{get:()=>S.z0[1],set:v=>{S.z0=[S.z0[0],v];stopAnim("z0");},min:-4,max:4,step:.001,nudge:.01,f:fmt},
+  crO:{get:()=>S.c[0],set:v=>{S.c=[v,S.c[1]];stopAnim("c");},min:-4,max:4,step:.001,nudge:.01,f:fmt},
+  ciO:{get:()=>S.c[1],set:v=>{S.c=[S.c[0],v];stopAnim("c");},min:-4,max:4,step:.001,nudge:.01,f:fmt},
+  th3O:{get:()=>S.th*180/Math.PI,set:v=>{S.th=v*Math.PI/180;stopAnim("tilt");},min:0,max:90,step:.5,nudge:1,f:v=>v.toFixed(1)+"°"},
+  ddO:{get:()=>S.d,set:v=>{S.d=v;},min:1.1,max:8,step:.01,nudge:.05,f:v=>v.toFixed(2)},
+  itO:{get:()=>S.it,set:v=>{S.it=Math.round(v);},min:20,max:1500,step:5,nudge:10,f:v=>String(Math.round(v))},
+};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clampF=(f,v)=>Math.min(f.max,Math.max(f.min,v));
+const parseNum=s=>{ s=s.trim().replace(/[−–]/g,"-").replace(",",".").replace(/[°\s]/g,"").replace(/^\+/,"");
+  if(!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(s)) return null; return Number(s); };
+const pulse=(el,cls)=>{ el.classList.remove("ok","bad"); void el.offsetWidth; el.classList.add(cls); };
+function glide(f,to){
+  const from=f.get(); const tok=f.tok={};
+  if(reduced||Math.abs(to-from)<1e-9){ f.set(to); sync(); return; }
+  const t0=performance.now(), dur=700;
+  const step=now=>{ if(f.tok!==tok) return; const k=Math.min(1,(now-t0)/dur), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    f.set(from+(to-from)*e); sync(); if(k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+for(const id in FIELDS){
+  const f=FIELDS[id], el=f.el=$("#"+id); let ps=null, cancel=false;
+  el.addEventListener("pointerdown",e=>{ if(document.activeElement===el) return; e.preventDefault();
+    ps={x:e.clientX,v:f.get(),moved:false}; el.setPointerCapture(e.pointerId); });
+  el.addEventListener("pointermove",e=>{ if(!ps) return; const dx=e.clientX-ps.x;
+    if(!ps.moved&&Math.abs(dx)>3){ ps.moved=true; el.classList.add("scrub"); f.tok=null; }
+    if(ps.moved){ const m=e.shiftKey?10:e.altKey?.1:1; f.set(clampF(f,ps.v+Math.round(dx)*f.step*m)); sync(); } });
+  const up=()=>{ if(!ps) return; const moved=ps.moved; ps=null; el.classList.remove("scrub");
+    if(!moved){ el.value=f.f(f.get()).replace("°",""); el.focus(); el.select(); } };
+  el.addEventListener("pointerup",up); el.addEventListener("pointercancel",()=>{ ps=null; el.classList.remove("scrub"); });
+  el.addEventListener("focus",()=>{ cancel=false; el.select(); });
+  el.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){ e.preventDefault(); el.blur(); }
+    else if(e.key==="Escape"){ cancel=true; el.blur(); }
+    else if(e.key==="ArrowUp"||e.key==="ArrowDown"){ e.preventDefault();
+      const cur=parseNum(el.value)??f.get(), v=clampF(f,cur+(e.key==="ArrowUp"?1:-1)*f.nudge*(e.shiftKey?10:e.altKey?.1:1));
+      f.tok=null; f.set(v); el.value=f.f(v).replace("°",""); sync(); el.select(); }
+  });
+  el.addEventListener("blur",()=>{
+    if(cancel){ el.value=f.f(f.get()); return; }
+    const v=parseNum(el.value);
+    if(v===null){ el.value=f.f(f.get()); pulse(el,"bad"); return; }
+    const t=clampF(f,v); el.value=f.f(t); if(Math.abs(t-f.get())>1e-12){ pulse(el,"ok"); glide(f,t); }
+  });
+}
+$("#pal").addEventListener("change",e=>{S.pal=+e.target.value;sync();});
+$("#orb").addEventListener("change",e=>{S.orbit=e.target.checked;sync();});
+$("#z00").addEventListener("click",()=>{S.z0=[0,0];stopAnim("z0");sync();});
+$("#d2").addEventListener("click",()=>{S.d=2;sync();});
+PRESETS.forEach((p,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=p.n; $("#presets").appendChild(o); });
+$("#presets").addEventListener("change",e=>{ const p=PRESETS[e.target.value]; e.target.value=""; if(!p) return;
+  ["z0","c","tilt"].forEach(stopAnim); Object.assign(S,{z0:p.z0.slice(),c:p.c.slice(),th:p.th*Math.PI/180,d:p.d}); views.forEach(homeView); sync(); });
+
+// Animations
+const anim={z0:false,c:false,tilt:false}, ph={z0:0,zr:.5,c:0,tilt:0}, btn={z0:"#aZ",c:"#aC",tilt:"#aT"};
+let looping=false, last=null;
+function stopAnim(k){ anim[k]=false; $(btn[k]).setAttribute("aria-pressed","false"); }
+function toggle(k){
+  anim[k]=!anim[k]; $(btn[k]).setAttribute("aria-pressed",String(anim[k]));
+  if(anim[k]){
+    if(k==="z0"){ const r=Math.hypot(...S.z0); ph.zr=r>0.05?r:0.5; ph.z0=r>0.05?Math.atan2(S.z0[1],S.z0[0]):0; }
+    if(k==="tilt") ph.tilt=Math.acos(1-2*Math.min(1,S.th/(Math.PI/2)));
+  }
+  if(!looping){ looping=true; last=null; requestAnimationFrame(tick); }
+}
+function tick(ts){
+  const dt=last==null?0:Math.min(ts-last,50); last=ts;
+  if(anim.z0){ ph.z0+=dt*0.0005; S.z0=[ph.zr*Math.cos(ph.z0), ph.zr*Math.sin(ph.z0)]; }
+  if(anim.c){ ph.c+=dt*0.00022; const t=ph.c; S.c=[Math.cos(t)/2-Math.cos(2*t)/4, Math.sin(t)/2-Math.sin(2*t)/4]; }
+  if(anim.tilt){ ph.tilt+=dt*0.0006; S.th=(0.5-0.5*Math.cos(ph.tilt))*Math.PI/2; }
+  sync();
+  if(anim.z0||anim.c||anim.tilt) requestAnimationFrame(tick); else looping=false;
+}
+$("#aZ").addEventListener("click",()=>toggle("z0"));
+$("#aC").addEventListener("click",()=>toggle("c"));
+$("#aT").addEventListener("click",()=>toggle("tilt"));
+
+sync();
+})();
+</script>
+
+</body></html>
